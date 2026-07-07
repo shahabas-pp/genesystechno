@@ -1,0 +1,203 @@
+{% extends 'store/base.html' %}
+{% load static %}
+
+{% block title %}Cart — {{ SITE_NAME }}{% endblock %}
+
+{% block extra_head %}
+<style>
+.cart-layout { display: grid; grid-template-columns: 1fr 360px; gap: 2rem; align-items: start; }
+@media(max-width:900px){.cart-layout{grid-template-columns:1fr;}}
+.cart-table { background:#fff; border-radius:16px; overflow:hidden; box-shadow:0 2px 20px rgba(0,0,0,.06); }
+.cart-table-head { display:grid; grid-template-columns:2fr 1fr 1fr 1fr 40px; gap:1rem; padding:1rem 1.5rem; background:#f8fafc; font-size:.8rem; font-weight:700; color:#64748b; text-transform:uppercase; letter-spacing:.05em; }
+.cart-row { display:grid; grid-template-columns:2fr 1fr 1fr 1fr 40px; gap:1rem; padding:1.25rem 1.5rem; border-top:1px solid #f1f5f9; align-items:center; }
+.cart-product { display:flex; align-items:center; gap:1rem; }
+.cart-product img { width:70px; height:70px; object-fit:cover; border-radius:12px; background:#f8fafc; }
+.cart-product-name { font-weight:600; font-size:.9rem; color:#1e293b; }
+.cart-product-meta { font-size:.8rem; color:#64748b; margin-top:.2rem; }
+.cart-qty-control { display:flex; align-items:center; gap:0; border:1.5px solid #e2e8f0; border-radius:8px; overflow:hidden; width:fit-content; }
+.cart-qty-btn { width:32px; height:32px; border:none; background:#f8fafc; cursor:pointer; font-size:1rem; transition:background .15s; }
+.cart-qty-btn:hover { background:#e0e7ff; }
+.cart-qty-input { width:40px; height:32px; border:none; border-left:1.5px solid #e2e8f0; border-right:1.5px solid #e2e8f0; text-align:center; font-size:.9rem; font-weight:700; outline:none; }
+.remove-btn { width:32px; height:32px; border:none; background:transparent; cursor:pointer; color:#94a3b8; font-size:1.1rem; border-radius:8px; transition:all .2s; display:flex; align-items:center; justify-content:center; }
+.remove-btn:hover { background:#fee2e2; color:#ef4444; }
+.cart-summary { background:#fff; border-radius:16px; padding:1.5rem; box-shadow:0 2px 20px rgba(0,0,0,.06); position:sticky; top:5rem; }
+.summary-row { display:flex; justify-content:space-between; align-items:center; padding:.6rem 0; border-bottom:1px solid #f1f5f9; font-size:.9rem; }
+.summary-row:last-of-type { border:none; }
+.summary-total { font-size:1.2rem; font-weight:800; color:#1e293b; }
+.promo-input { display:flex; gap:.5rem; margin:1rem 0; }
+.promo-input input { flex:1; padding:.65rem 1rem; border:1.5px solid #e2e8f0; border-radius:10px; font-size:.9rem; outline:none; }
+.promo-input input:focus { border-color:#4F46E5; }
+.promo-input button { padding:.65rem 1rem; white-space:nowrap; }
+.empty-cart { text-align:center; padding:5rem 2rem; }
+.empty-cart-icon { font-size:4rem; margin-bottom:1rem; }
+@media(max-width:600px){.cart-table-head{display:none;}.cart-row{grid-template-columns:1fr;}.cart-product{flex-direction:column;}}
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <h1 style="font-size:1.75rem;font-weight:800;margin-bottom:2rem;">Shopping Cart <span style="font-size:1rem;color:#64748b;font-weight:400;">({{ items.count }} items)</span></h1>
+
+    {% if items %}
+    <div class="cart-layout">
+      <!-- Cart Items -->
+      <div>
+        <div class="cart-table">
+          <div class="cart-table-head">
+            <span>Product</span>
+            <span>Price</span>
+            <span>Quantity</span>
+            <span>Total</span>
+            <span></span>
+          </div>
+          {% for item in items %}
+          <div class="cart-row" id="cart-row-{{ item.pk }}">
+            <div class="cart-product">
+              {% if item.product.get_image %}
+              <img src="{{ item.product.get_image }}" alt="{{ item.product.name }}" />
+              {% else %}
+              <img src="https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=200&q=80" alt="{{ item.product.name }}" />
+              {% endif %}
+              <div>
+                <div class="cart-product-name">{{ item.product.name }}</div>
+                <div class="cart-product-meta">{{ item.product.category.name }}</div>
+                {% if item.product.stock < 5 %}<div class="cart-product-meta" style="color:#ef4444;">Only {{ item.product.stock }} left!</div>{% endif %}
+              </div>
+            </div>
+            <div style="font-weight:600;">₹{{ item.product.current_price }}</div>
+            <div>
+              <div class="cart-qty-control">
+                <button class="cart-qty-btn" onclick="updateQty({{ item.pk }}, -1)">−</button>
+                <input type="number" class="cart-qty-input" id="qty-{{ item.pk }}" value="{{ item.quantity }}" min="1" max="{{ item.product.stock }}" onchange="updateQtyDirect({{ item.pk }}, this.value)" />
+                <button class="cart-qty-btn" onclick="updateQty({{ item.pk }}, 1)">+</button>
+              </div>
+            </div>
+            <div class="line-total-{{ item.pk }}" style="font-weight:700;color:#1e293b;">₹{{ item.line_total }}</div>
+            <button class="remove-btn" onclick="removeItem({{ item.pk }})" title="Remove">✕</button>
+          </div>
+          {% endfor %}
+        </div>
+
+        <div style="display:flex;gap:1rem;margin-top:1.5rem;flex-wrap:wrap;">
+          <a href="{% url 'shop' %}" class="btn" style="background:#f1f5f9;color:#374151;">← Continue Shopping</a>
+        </div>
+      </div>
+
+      <!-- Summary -->
+      <div class="cart-summary">
+        <h3 style="margin-bottom:1.5rem;font-size:1.1rem;font-weight:800;">Order Summary</h3>
+
+        <div class="summary-row">
+          <span>Subtotal</span>
+          <span id="cart-subtotal">₹{{ cart.total }}</span>
+        </div>
+        <div class="summary-row" id="discount-row" style="{% if not request.session.promo_discount %}display:none{% endif %}">
+          <span style="color:#10b981;">Promo Discount</span>
+          <span style="color:#10b981;" id="discount-amount">- ₹{{ request.session.promo_discount|default:0 }}</span>
+        </div>
+        <div class="summary-row">
+          <span>Shipping</span>
+          <span id="shipping-amount">{% if cart.total >= 999 %}<span style="color:#10b981;">Free ✓</span>{% else %}₹99{% endif %}</span>
+        </div>
+        <div class="summary-row" style="font-weight:700;padding-top:1rem;border-top:2px solid #e2e8f0;margin-top:.5rem;">
+          <span class="summary-total">Total</span>
+          <span class="summary-total" id="cart-total">₹{{ cart.total }}</span>
+        </div>
+
+        <!-- Promo Code -->
+        <div style="margin-top:1.25rem;">
+          <label style="font-size:.8rem;font-weight:700;color:#64748b;text-transform:uppercase;">Promo Code</label>
+          <div class="promo-input">
+            <input type="text" id="promo-input" placeholder="Enter code" />
+            <button class="btn btn--indigo" onclick="applyPromo()" style="padding:.65rem 1rem;">Apply</button>
+          </div>
+          <div id="promo-msg" style="font-size:.85rem;"></div>
+        </div>
+
+        <a href="{% url 'checkout' %}" class="btn btn--indigo" style="width:100%;justify-content:center;margin-top:1.5rem;padding:1rem;">
+          Proceed to Checkout →
+        </a>
+
+        <!-- Trust badges -->
+        <div style="display:flex;justify-content:center;gap:1.5rem;margin-top:1.25rem;flex-wrap:wrap;">
+          <span style="font-size:.75rem;color:#64748b;">🔒 Secure checkout</span>
+          <span style="font-size:.75rem;color:#64748b;">🚚 Fast delivery</span>
+          <span style="font-size:.75rem;color:#64748b;">🔄 Easy returns</span>
+        </div>
+      </div>
+    </div>
+
+    {% else %}
+    <div class="empty-cart">
+      <div class="empty-cart-icon">🛒</div>
+      <h2>Your cart is empty</h2>
+      <p style="color:#64748b;margin-bottom:2rem;">Looks like you haven't added anything yet.</p>
+      <a href="{% url 'shop' %}" class="btn btn--indigo">Start Shopping →</a>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+function updateQty(itemId, delta) {
+  const input = document.getElementById(`qty-${itemId}`);
+  const newQty = Math.max(1, parseInt(input.value) + delta);
+  input.value = newQty;
+  updateQtyDirect(itemId, newQty);
+}
+
+function updateQtyDirect(itemId, qty) {
+  fetch(`/cart/update/${itemId}/`, {
+    method: 'POST',
+    headers: { 'X-CSRFToken': getCookie('csrftoken'), 'X-Requested-With': 'XMLHttpRequest', 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: `quantity=${qty}`
+  }).then(r => r.json()).then(data => {
+    if (data.success) {
+      document.querySelector(`.line-total-${itemId}`).textContent = `₹${data.line_total}`;
+      document.getElementById('cart-subtotal').textContent = `₹${data.cart_total}`;
+      document.getElementById('cart-total').textContent = `₹${data.cart_total}`;
+      document.getElementById('cart-count').textContent = data.cart_count;
+    }
+  });
+}
+
+function removeItem(itemId) {
+  fetch(`/cart/remove/${itemId}/`, {
+    method: 'POST',
+    headers: { 'X-CSRFToken': getCookie('csrftoken'), 'X-Requested-With': 'XMLHttpRequest' }
+  }).then(r => r.json()).then(data => {
+    if (data.success) {
+      const row = document.getElementById(`cart-row-${itemId}`);
+      row.style.opacity = '0'; row.style.transform = 'translateX(20px)'; row.style.transition = 'all .3s';
+      setTimeout(() => { row.remove(); }, 300);
+      document.getElementById('cart-subtotal').textContent = `₹${data.cart_total}`;
+      document.getElementById('cart-total').textContent = `₹${data.cart_total}`;
+      document.getElementById('cart-count').textContent = data.cart_count;
+      showToast('Item removed from cart', 'info');
+    }
+  });
+}
+
+function applyPromo() {
+  const code = document.getElementById('promo-input').value.trim();
+  if (!code) return;
+  fetch('/cart/promo/', {
+    method: 'POST',
+    headers: { 'X-CSRFToken': getCookie('csrftoken'), 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: `promo_code=${code}`
+  }).then(r => r.json()).then(data => {
+    const msg = document.getElementById('promo-msg');
+    msg.textContent = data.message;
+    msg.style.color = data.success ? '#10b981' : '#ef4444';
+    if (data.success) {
+      document.getElementById('discount-row').style.display = 'flex';
+      document.getElementById('discount-amount').textContent = `- ₹${data.discount}`;
+      showToast(data.message, 'success');
+    }
+  });
+}
+</script>
+{% endblock %}

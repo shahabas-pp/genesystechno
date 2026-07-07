@@ -1,0 +1,71 @@
+{% extends 'store/base.html' %}
+
+{% block title %}Order #{{ order.order_number }} — {{ SITE_NAME }}{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container" style="max-width:800px;">
+    <div style="display:flex;align-items:center;gap:1rem;margin-bottom:2rem;flex-wrap:wrap;">
+      <a href="{% url 'order_list' %}" style="color:#64748b;text-decoration:none;">← My Orders</a>
+      <span style="color:#e2e8f0;">›</span>
+      <h1 style="font-size:1.5rem;font-weight:800;margin:0;">Order #{{ order.order_number }}</h1>
+      <span style="padding:.3rem .85rem;border-radius:20px;font-size:.8rem;font-weight:700;{% if order.status == 'delivered' %}background:#dcfce7;color:#166534;{% elif order.status == 'cancelled' %}background:#fee2e2;color:#b91c1c;{% else %}background:#dbeafe;color:#1d4ed8;{% endif %}">{{ order.get_status_display }}</span>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-bottom:2rem;">
+      <div style="background:#fff;border-radius:16px;padding:1.5rem;box-shadow:0 2px 20px rgba(0,0,0,.06);">
+        <h3 style="font-size:.95rem;font-weight:800;margin-bottom:1rem;">📦 Shipping Details</h3>
+        <p style="margin:.3rem 0;font-size:.9rem;"><strong>{{ order.full_name }}</strong></p>
+        <p style="margin:.3rem 0;font-size:.9rem;color:#64748b;">{{ order.email }}</p>
+        <p style="margin:.3rem 0;font-size:.9rem;color:#64748b;">{{ order.phone }}</p>
+        <p style="margin:.3rem 0;font-size:.9rem;color:#64748b;">{{ order.address_line1 }}{% if order.address_line2 %}, {{ order.address_line2 }}{% endif %}</p>
+        <p style="margin:.3rem 0;font-size:.9rem;color:#64748b;">{{ order.city }}, {{ order.state }} — {{ order.pincode }}</p>
+      </div>
+      <div style="background:#fff;border-radius:16px;padding:1.5rem;box-shadow:0 2px 20px rgba(0,0,0,.06);">
+        <h3 style="font-size:.95rem;font-weight:800;margin-bottom:1rem;">💳 Payment Details</h3>
+        <div style="display:flex;justify-content:space-between;font-size:.9rem;margin:.4rem 0;"><span style="color:#64748b;">Subtotal</span><span>₹{{ order.subtotal }}</span></div>
+        {% if order.discount > 0 %}<div style="display:flex;justify-content:space-between;font-size:.9rem;margin:.4rem 0;"><span style="color:#10b981;">Discount</span><span style="color:#10b981;">- ₹{{ order.discount }}</span></div>{% endif %}
+        <div style="display:flex;justify-content:space-between;font-size:.9rem;margin:.4rem 0;"><span style="color:#64748b;">Shipping</span><span>{% if order.shipping == 0 %}Free{% else %}₹{{ order.shipping }}{% endif %}</span></div>
+        <div style="display:flex;justify-content:space-between;font-size:1rem;font-weight:800;border-top:2px solid #e2e8f0;padding-top:.75rem;margin-top:.5rem;"><span>Total</span><span style="color:#4F46E5;">₹{{ order.total }}</span></div>
+        {% if order.payment_done %}
+        <div style="background:#dcfce7;border-radius:8px;padding:.5rem 1rem;margin-top:.75rem;font-size:.85rem;color:#16a34a;font-weight:600;">✅ Paid via Razorpay</div>
+        <div style="font-size:.75rem;color:#94a3b8;margin-top:.3rem;">ID: {{ order.razorpay_payment_id }}</div>
+        {% else %}
+        <div style="background:#fee2e2;border-radius:8px;padding:.5rem 1rem;margin-top:.75rem;font-size:.85rem;color:#b91c1c;font-weight:600;">⚠️ Payment Pending</div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Items -->
+    <div style="background:#fff;border-radius:16px;padding:1.5rem;box-shadow:0 2px 20px rgba(0,0,0,.06);margin-bottom:2rem;">
+      <h3 style="font-size:.95rem;font-weight:800;margin-bottom:1.25rem;">🛍️ Items ({{ order.items.count }})</h3>
+      {% for item in order.items.all %}
+      <div style="display:flex;align-items:center;gap:1rem;padding:.75rem 0;border-bottom:1px solid #f1f5f9;">
+        {% if item.product_image %}<img src="{{ item.product_image }}" style="width:60px;height:60px;object-fit:cover;border-radius:10px;background:#f8fafc;" />{% endif %}
+        <div style="flex:1;">
+          <div style="font-weight:600;">{{ item.product_name }}</div>
+          <div style="font-size:.85rem;color:#64748b;">Qty: {{ item.quantity }} × ₹{{ item.price }}</div>
+        </div>
+        <div style="font-weight:800;">₹{{ item.line_total }}</div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <!-- Timeline -->
+    <div style="background:#fff;border-radius:16px;padding:1.5rem;box-shadow:0 2px 20px rgba(0,0,0,.06);">
+      <h3 style="font-size:.95rem;font-weight:800;margin-bottom:1.25rem;">📍 Order Timeline</h3>
+      {% for step, label, sub in timeline %}
+      <div style="display:flex;align-items:center;gap:1rem;padding:.6rem 0;">
+        <div style="width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.9rem;{% if step %}background:#dcfce7;{% else %}background:#f1f5f9;{% endif %}flex-shrink:0;">
+          {% if step %}✅{% else %}⬜{% endif %}
+        </div>
+        <div>
+          <div style="font-weight:600;font-size:.9rem;{% if not step %}color:#94a3b8;{% endif %}">{{ label }}</div>
+          <div style="font-size:.8rem;color:#94a3b8;">{{ sub }}</div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

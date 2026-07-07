@@ -1,0 +1,150 @@
+{% extends 'store/base.html' %}
+{% load static %}
+
+{% block title %}Checkout — {{ SITE_NAME }}{% endblock %}
+
+{% block extra_head %}
+<style>
+.checkout-grid { display:grid; grid-template-columns:1fr 380px; gap:2rem; align-items:start; }
+@media(max-width:900px){.checkout-grid{grid-template-columns:1fr;}}
+.checkout-card { background:#fff; border-radius:16px; padding:2rem; box-shadow:0 2px 20px rgba(0,0,0,.06); margin-bottom:1.5rem; }
+.checkout-card h3 { font-size:1.1rem; font-weight:800; margin-bottom:1.5rem; display:flex; align-items:center; gap:.5rem; }
+.form-row { display:grid; grid-template-columns:1fr 1fr; gap:1rem; }
+@media(max-width:600px){.form-row{grid-template-columns:1fr;}}
+.form-group { margin-bottom:1rem; }
+.form-group label { display:block; font-size:.85rem; font-weight:600; color:#374151; margin-bottom:.4rem; }
+.order-item { display:flex; align-items:center; gap:1rem; padding:.75rem 0; border-bottom:1px solid #f1f5f9; }
+.order-item:last-child { border:none; }
+.order-item img { width:56px; height:56px; object-fit:cover; border-radius:10px; background:#f8fafc; }
+.order-item-name { font-weight:600; font-size:.9rem; }
+.order-item-meta { font-size:.8rem; color:#64748b; }
+.summary-line { display:flex; justify-content:space-between; padding:.5rem 0; font-size:.9rem; color:#374151; }
+.summary-line.total { font-weight:800; font-size:1.1rem; color:#1e293b; border-top:2px solid #e2e8f0; padding-top:1rem; margin-top:.5rem; }
+.payment-icons { display:flex; gap:.75rem; flex-wrap:wrap; margin-top:1rem; }
+.payment-icon { padding:.4rem .75rem; border:1.5px solid #e2e8f0; border-radius:8px; font-size:.8rem; font-weight:600; color:#374151; }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <!-- Breadcrumb -->
+    <div style="display:flex;gap:.5rem;align-items:center;font-size:.85rem;color:#64748b;margin-bottom:1.5rem;">
+      <a href="{% url 'cart' %}" style="color:#64748b;">Cart</a>
+      <span>›</span>
+      <span style="color:#4F46E5;font-weight:600;">Checkout</span>
+      <span>›</span>
+      <span>Payment</span>
+    </div>
+
+    <h1 style="font-size:1.75rem;font-weight:800;margin-bottom:2rem;">Checkout</h1>
+
+    <form method="post" id="checkout-form">
+      {% csrf_token %}
+      <div class="checkout-grid">
+        <!-- Left: Address -->
+        <div>
+          <div class="checkout-card">
+            <h3>📦 Shipping Information</h3>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label>{{ form.full_name.label }}</label>
+                {{ form.full_name }}
+              </div>
+              <div class="form-group">
+                <label>{{ form.phone.label }}</label>
+                {{ form.phone }}
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>{{ form.email.label }}</label>
+              {{ form.email }}
+            </div>
+
+            <div class="form-group">
+              <label>{{ form.address_line1.label }}</label>
+              {{ form.address_line1 }}
+            </div>
+            <div class="form-group">
+              <label>{{ form.address_line2.label }}</label>
+              {{ form.address_line2 }}
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label>{{ form.city.label }}</label>
+                {{ form.city }}
+              </div>
+              <div class="form-group">
+                <label>{{ form.state.label }}</label>
+                {{ form.state }}
+              </div>
+            </div>
+
+            <div class="form-group" style="max-width:200px;">
+              <label>{{ form.pincode.label }}</label>
+              {{ form.pincode }}
+            </div>
+
+            {% for field in form %}
+              {% if field.errors %}
+              <div style="color:#ef4444;font-size:.85rem;margin-bottom:.5rem;">{{ field.label }}: {{ field.errors|join:", " }}</div>
+              {% endif %}
+            {% endfor %}
+          </div>
+        </div>
+
+        <!-- Right: Order Summary -->
+        <div>
+          <div class="checkout-card" style="position:sticky;top:5rem;">
+            <h3>🛒 Order Summary</h3>
+
+            {% for item in items %}
+            <div class="order-item">
+              {% if item.product.get_image %}<img src="{{ item.product.get_image }}" alt="{{ item.product.name }}" />
+              {% else %}<img src="https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=200&q=80" alt="{{ item.product.name }}" />{% endif %}
+              <div style="flex:1;">
+                <div class="order-item-name">{{ item.product.name }}</div>
+                <div class="order-item-meta">Qty: {{ item.quantity }}</div>
+              </div>
+              <div style="font-weight:700;">₹{{ item.line_total }}</div>
+            </div>
+            {% endfor %}
+
+            <div style="margin-top:1rem;">
+              <div class="summary-line"><span>Subtotal</span><span>₹{{ cart.total }}</span></div>
+              {% if promo_discount > 0 %}
+              <div class="summary-line" style="color:#10b981;"><span>Promo ({{ promo_code }})</span><span>- ₹{{ promo_discount|floatformat:2 }}</span></div>
+              {% endif %}
+              <div class="summary-line">
+                <span>Shipping</span>
+                <span>{% if shipping == 0 %}<span style="color:#10b981;">Free ✓</span>{% else %}₹{{ shipping }}{% endif %}</span>
+              </div>
+              <div class="summary-line total">
+                <span>Total</span><span>₹{{ total|floatformat:2 }}</span>
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn--indigo" style="width:100%;justify-content:center;padding:1rem;margin-top:1.5rem;font-size:1rem;">
+              🔒 Proceed to Payment →
+            </button>
+
+            <div class="payment-icons">
+              <span class="payment-icon">💳 Razorpay</span>
+              <span class="payment-icon">🏦 UPI</span>
+              <span class="payment-icon">💰 Net Banking</span>
+              <span class="payment-icon">📱 Wallets</span>
+            </div>
+
+            <p style="font-size:.75rem;color:#94a3b8;text-align:center;margin-top:1rem;">
+              🔒 Your payment info is encrypted and secure
+            </p>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+</section>
+{% endblock %}

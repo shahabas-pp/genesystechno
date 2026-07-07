@@ -1,0 +1,141 @@
+{% extends 'store/base.html' %}
+{% load static %}
+
+{% block title %}Dashboard — {{ SITE_NAME }}{% endblock %}
+
+{% block extra_head %}
+<style>
+.dashboard-grid { display: grid; grid-template-columns: 240px 1fr; gap: 2rem; }
+@media(max-width:768px){.dashboard-grid{grid-template-columns:1fr;}}
+.sidebar-nav { background:#fff; border-radius:16px; padding:1.5rem; height:fit-content; box-shadow:0 2px 20px rgba(0,0,0,.06); position:sticky; top:5rem; }
+.sidebar-nav a { display:flex; align-items:center; gap:.75rem; padding:.7rem 1rem; border-radius:10px; color:#374151; text-decoration:none; font-size:.9rem; font-weight:500; transition:all .15s; margin-bottom:.25rem; }
+.sidebar-nav a:hover, .sidebar-nav a.active { background:#eef2ff; color:#4F46E5; font-weight:600; }
+.stat-cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:1.25rem; margin-bottom:2rem; }
+.stat-card { background:#fff; border-radius:16px; padding:1.5rem; box-shadow:0 2px 20px rgba(0,0,0,.06); text-align:center; }
+.stat-icon { font-size:2rem; margin-bottom:.5rem; }
+.stat-value { font-size:2rem; font-weight:800; color:#1e293b; }
+.stat-label { font-size:.8rem; color:#64748b; margin-top:.25rem; }
+.dashboard-card { background:#fff; border-radius:16px; padding:1.75rem; box-shadow:0 2px 20px rgba(0,0,0,.06); margin-bottom:1.5rem; }
+.dashboard-card h3 { font-size:1.1rem; font-weight:800; margin-bottom:1.5rem; display:flex; align-items:center; gap:.5rem; }
+.order-row { display:grid; grid-template-columns:1fr 1fr 100px 100px; gap:1rem; padding:.85rem 0; border-bottom:1px solid #f1f5f9; align-items:center; font-size:.9rem; }
+.order-row:last-child { border:none; }
+.order-num { font-weight:700; color:#4F46E5; }
+.status-pill { padding:.25rem .75rem; border-radius:20px; font-size:.75rem; font-weight:700; text-transform:uppercase; }
+.status-pill.pending { background:#fef9c3; color:#a16207; }
+.status-pill.processing { background:#dbeafe; color:#1d4ed8; }
+.status-pill.shipped { background:#e0e7ff; color:#4338ca; }
+.status-pill.delivered { background:#dcfce7; color:#166534; }
+.status-pill.cancelled { background:#fee2e2; color:#b91c1c; }
+.profile-form { display:grid; grid-template-columns:1fr 1fr; gap:1rem; }
+@media(max-width:600px){.profile-form{grid-template-columns:1fr;}}
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="dashboard-grid">
+      <!-- Sidebar -->
+      <nav class="sidebar-nav">
+        <div style="text-align:center;margin-bottom:1.5rem;padding-bottom:1.25rem;border-bottom:1px solid #f1f5f9;">
+          <div style="width:60px;height:60px;background:linear-gradient(135deg,#4F46E5,#7c3aed);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto .75rem;font-size:1.5rem;color:#fff;font-weight:800;">
+            {{ user.first_name.0|upper|default:user.username.0|upper }}
+          </div>
+          <div style="font-weight:700;">{{ user.get_full_name|default:user.username }}</div>
+          <div style="font-size:.8rem;color:#94a3b8;">{{ user.email }}</div>
+        </div>
+        <a href="{% url 'dashboard' %}" class="active">📊 Dashboard</a>
+        <a href="{% url 'order_list' %}">📦 My Orders</a>
+        <a href="{% url 'wishlist' %}">❤️ Wishlist</a>
+        {% if user.is_staff %}<a href="{% url 'admin:index' %}">⚙️ Admin Panel</a>{% endif %}
+        <a href="{% url 'logout' %}" style="color:#ef4444;margin-top:1rem;">🚪 Logout</a>
+      </nav>
+
+      <!-- Main -->
+      <div>
+        <h1 style="font-size:1.75rem;font-weight:800;margin-bottom:1.75rem;">
+          Welcome back, {{ user.first_name|default:user.username }}! 👋
+        </h1>
+
+        <!-- Stats -->
+        <div class="stat-cards">
+          <div class="stat-card">
+            <div class="stat-icon">📦</div>
+            <div class="stat-value">{{ total_orders }}</div>
+            <div class="stat-label">Total Orders</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">💰</div>
+            <div class="stat-value">₹{{ total_spent|floatformat:0 }}</div>
+            <div class="stat-label">Total Spent</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">❤️</div>
+            <div class="stat-value">{{ wishlist_count }}</div>
+            <div class="stat-label">Wishlist Items</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">⭐</div>
+            <div class="stat-value">{% if total_orders > 5 %}Gold{% elif total_orders > 2 %}Silver{% else %}Bronze{% endif %}</div>
+            <div class="stat-label">Member Tier</div>
+          </div>
+        </div>
+
+        <!-- Recent Orders -->
+        <div class="dashboard-card">
+          <h3>📦 Recent Orders</h3>
+          {% if recent_orders %}
+          <div style="overflow-x:auto;">
+            <div style="min-width:500px;">
+              <div class="order-row" style="font-size:.75rem;font-weight:700;color:#94a3b8;text-transform:uppercase;border-bottom:2px solid #e2e8f0;">
+                <span>Order #</span>
+                <span>Date</span>
+                <span>Amount</span>
+                <span>Status</span>
+              </div>
+              {% for order in recent_orders %}
+              <div class="order-row">
+                <a href="{% url 'order_detail' order.order_number %}" class="order-num">#{{ order.order_number }}</a>
+                <span>{{ order.created_at|date:"M d, Y" }}</span>
+                <span style="font-weight:700;">₹{{ order.total }}</span>
+                <span class="status-pill {{ order.status }}">{{ order.get_status_display }}</span>
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+          <a href="{% url 'order_list' %}" class="btn btn--indigo" style="margin-top:1.25rem;">View All Orders →</a>
+          {% else %}
+          <div style="text-align:center;padding:3rem;color:#64748b;">
+            <div style="font-size:3rem;margin-bottom:.75rem;">📦</div>
+            <p>No orders yet. <a href="{% url 'shop' %}">Start shopping!</a></p>
+          </div>
+          {% endif %}
+        </div>
+
+        <!-- Profile -->
+        <div class="dashboard-card">
+          <h3>👤 Account Details</h3>
+          <form method="post" action="{% url 'profile_update' %}">
+            {% csrf_token %}
+            <div class="profile-form">
+              <div class="form-group">
+                <label class="form-group" style="font-size:.85rem;font-weight:600;color:#374151;display:block;margin-bottom:.4rem;">First Name</label>
+                <input type="text" name="first_name" class="form-input" value="{{ user.first_name }}" />
+              </div>
+              <div class="form-group">
+                <label style="font-size:.85rem;font-weight:600;color:#374151;display:block;margin-bottom:.4rem;">Last Name</label>
+                <input type="text" name="last_name" class="form-input" value="{{ user.last_name }}" />
+              </div>
+              <div class="form-group" style="grid-column:1/-1;">
+                <label style="font-size:.85rem;font-weight:600;color:#374151;display:block;margin-bottom:.4rem;">Email</label>
+                <input type="email" name="email" class="form-input" value="{{ user.email }}" />
+              </div>
+            </div>
+            <button type="submit" class="btn btn--indigo">Update Profile</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

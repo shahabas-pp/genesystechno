@@ -1,0 +1,157 @@
+{% extends 'store/base.html' %}
+{% load static %}
+
+{% block title %}Contact Us — {{ SITE_NAME }}{% endblock %}
+
+{% block extra_head %}
+<style>
+.contact-grid { display: grid; grid-template-columns: 1fr 1.5fr; gap: 3rem; align-items: start; }
+@media(max-width:900px){.contact-grid{grid-template-columns:1fr;}}
+.contact-info-card { background: linear-gradient(135deg, #4F46E5 0%, #7c3aed 100%); color: #fff; border-radius: 20px; padding: 2.5rem; }
+.contact-info-card h2 { font-size: 1.75rem; font-weight: 800; margin-bottom: .75rem; }
+.contact-info-card p { opacity: .85; line-height: 1.7; margin-bottom: 2rem; }
+.info-item { display: flex; align-items: flex-start; gap: 1rem; margin-bottom: 1.5rem; }
+.info-icon { width: 44px; height: 44px; background: rgba(255,255,255,.15); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.25rem; flex-shrink: 0; }
+.info-label { font-size: .8rem; opacity: .7; margin-bottom: .2rem; text-transform: uppercase; letter-spacing: .05em; }
+.info-value { font-weight: 600; }
+.contact-form-card { background: #fff; border-radius: 20px; padding: 2.5rem; box-shadow: 0 4px 40px rgba(0,0,0,.08); }
+.contact-form-card h2 { font-size: 1.5rem; font-weight: 800; margin-bottom: .5rem; }
+.form-group { margin-bottom: 1.25rem; }
+.form-group label { display: block; font-size: .85rem; font-weight: 600; color: #374151; margin-bottom: .4rem; }
+.submit-btn { width: 100%; padding: 1rem; font-size: 1rem; font-weight: 700; }
+.success-msg { background: #dcfce7; border-radius: 12px; padding: 1.25rem; color: #16a34a; font-weight: 600; text-align: center; display: none; }
+.map-placeholder { background: linear-gradient(135deg, #1e293b, #334155); border-radius: 16px; height: 200px; display: flex; align-items: center; justify-content: center; color: #94a3b8; font-size: .9rem; margin-top: 2rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div style="text-align:center;margin-bottom:3rem;">
+      <span style="font-size:.8rem;font-weight:700;letter-spacing:.1em;color:#4F46E5;text-transform:uppercase;">GET IN TOUCH</span>
+      <h1 style="font-size:2.25rem;font-weight:800;margin:.5rem 0;">Contact Us</h1>
+      <p style="color:#64748b;max-width:500px;margin:0 auto;">Have a question or need help? Our team is here to assist you.</p>
+    </div>
+
+    <div class="contact-grid">
+      <!-- Info -->
+      <div>
+        <div class="contact-info-card">
+          <h2>Let's talk!</h2>
+          <p>Whether you have a question about our products, need support, or want to share feedback — we'd love to hear from you.</p>
+
+          <div class="info-item">
+            <div class="info-icon">📍</div>
+            <div>
+              <div class="info-label">Address</div>
+              <div class="info-value">123 Tech Street, Bangalore,<br/>Karnataka 560001, India</div>
+            </div>
+          </div>
+          <div class="info-item">
+            <div class="info-icon">📞</div>
+            <div>
+              <div class="info-label">Phone</div>
+              <div class="info-value">+91 98765 43210</div>
+            </div>
+          </div>
+          <div class="info-item">
+            <div class="info-icon">✉️</div>
+            <div>
+              <div class="info-label">Email</div>
+              <div class="info-value">support@genesystechno.in</div>
+            </div>
+          </div>
+          <div class="info-item">
+            <div class="info-icon">🕐</div>
+            <div>
+              <div class="info-label">Working Hours</div>
+              <div class="info-value">Mon–Sat: 9am – 6pm IST<br/>Sunday: Closed</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="map-placeholder">
+          📍 Genesys Techno · Bangalore, India
+        </div>
+      </div>
+
+      <!-- Form -->
+      <div class="contact-form-card">
+        <h2>Send a Message</h2>
+        <p style="color:#64748b;margin-bottom:1.5rem;font-size:.9rem;">We typically respond within 24 hours.</p>
+
+        <div class="success-msg" id="success-msg">
+          ✅ Message sent successfully! We'll get back to you soon.
+        </div>
+
+        <form id="contact-form" onsubmit="submitContact(event)">
+          {% csrf_token %}
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+            <div class="form-group">
+              <label>{{ form.name.label }}</label>
+              {{ form.name }}
+            </div>
+            <div class="form-group">
+              <label>{{ form.email.label }}</label>
+              {{ form.email }}
+            </div>
+          </div>
+          <div class="form-group">
+            <label>{{ form.phone.label }}</label>
+            {{ form.phone }}
+          </div>
+          <div class="form-group">
+            <label>{{ form.subject.label }}</label>
+            {{ form.subject }}
+          </div>
+          <div class="form-group">
+            <label>{{ form.message.label }}</label>
+            {{ form.message }}
+          </div>
+          {% for field in form %}{% if field.errors %}<div style="color:#ef4444;font-size:.85rem;margin-bottom:.5rem;">{{ field.errors|join:", " }}</div>{% endif %}{% endfor %}
+          <button type="submit" class="btn btn--indigo submit-btn" id="contact-btn">
+            Send Message →
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- FAQ -->
+    <div style="margin-top:5rem;">
+      <div class="section-head" style="margin-bottom:2rem;">
+        <h2>Frequently Asked Questions</h2>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1.5rem;">
+        {% for q, a in faqs %}
+        <div style="background:#fff;border-radius:16px;padding:1.5rem;box-shadow:0 2px 12px rgba(0,0,0,.05);">
+          <h4 style="margin-bottom:.5rem;font-size:1rem;">{{ q }}</h4>
+          <p style="color:#64748b;font-size:.9rem;margin:0;">{{ a }}</p>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+function submitContact(e) {
+  e.preventDefault();
+  const btn = document.getElementById('contact-btn');
+  btn.textContent = 'Sending...'; btn.disabled = true;
+  fetch('{% url "contact" %}', {
+    method: 'POST',
+    headers: { 'X-CSRFToken': getCookie('csrftoken'), 'X-Requested-With': 'XMLHttpRequest' },
+    body: new FormData(document.getElementById('contact-form'))
+  }).then(r => r.json()).then(data => {
+    if (data.success) {
+      document.getElementById('contact-form').reset();
+      document.getElementById('success-msg').style.display = 'block';
+      showToast('Message sent successfully!', 'success');
+    }
+    btn.textContent = 'Send Message →'; btn.disabled = false;
+  });
+}
+</script>
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends 'store/base.html' %}
+
+{% block title %}Payment Failed — {{ SITE_NAME }}{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container" style="text-align:center;max-width:500px;margin:0 auto;padding:5rem 1rem;">
+    <div style="font-size:4rem;margin-bottom:1rem;">❌</div>
+    <h1 style="font-size:2rem;font-weight:800;margin-bottom:.75rem;color:#1e293b;">Payment Failed</h1>
+    <p style="color:#64748b;margin-bottom:2rem;">Your payment could not be processed. No amount has been deducted from your account.</p>
+    {% if request.GET.error %}
+    <div style="background:#fee2e2;border-radius:12px;padding:1rem;margin-bottom:2rem;color:#b91c1c;font-size:.9rem;">
+      {{ request.GET.error }}
+    </div>
+    {% endif %}
+    <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;">
+      <a href="{% url 'checkout' %}" class="btn btn--indigo">Try Again</a>
+      <a href="{% url 'cart' %}" class="btn" style="background:#f1f5f9;color:#374151;">Back to Cart</a>
+      <a href="{% url 'contact' %}" class="btn" style="background:#f1f5f9;color:#374151;">Contact Support</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

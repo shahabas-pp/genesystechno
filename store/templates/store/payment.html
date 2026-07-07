@@ -1,0 +1,220 @@
+{% extends 'store/base.html' %}
+{% load static %}
+
+{% block title %}Payment — {{ SITE_NAME }}{% endblock %}
+
+{% block extra_head %}
+<style>
+.payment-container { max-width: 600px; margin: 0 auto; }
+.payment-card { background: #fff; border-radius: 20px; padding: 2.5rem; box-shadow: 0 4px 40px rgba(0,0,0,.1); }
+.payment-header { text-align: center; margin-bottom: 2rem; }
+.payment-amount { font-size: 2.5rem; font-weight: 800; color: #1e293b; }
+.payment-amount small { font-size: 1rem; font-weight: 400; color: #64748b; display: block; margin-top: .25rem; }
+.order-meta { background: #f8fafc; border-radius: 12px; padding: 1.25rem; margin-bottom: 2rem; }
+.meta-row { display: flex; justify-content: space-between; padding: .4rem 0; font-size: .9rem; }
+.meta-label { color: #64748b; }
+.meta-value { font-weight: 600; color: #1e293b; }
+.pay-btn { width: 100%; padding: 1.1rem; font-size: 1.1rem; font-weight: 700; border: none; border-radius: 14px; cursor: pointer; background: linear-gradient(135deg, #4F46E5, #7c3aed); color: #fff; display: flex; align-items: center; justify-content: center; gap: .75rem; transition: all .2s; }
+.pay-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(79,70,229,.4); }
+.pay-btn:active { transform: translateY(0); }
+.pay-btn:disabled { opacity: .6; cursor: not-allowed; transform: none; }
+.rzp-logo { display: flex; align-items: center; justify-content: center; gap: .5rem; margin-top: 1rem; font-size: .8rem; color: #94a3b8; }
+.pay-methods { display: flex; justify-content: center; gap: .75rem; flex-wrap: wrap; margin: 1.25rem 0; }
+.pay-method { padding: .4rem .85rem; border: 1.5px solid #e2e8f0; border-radius: 8px; font-size: .8rem; color: #374151; }
+.security-badge { display: flex; align-items: center; justify-content: center; gap: .4rem; font-size: .75rem; color: #64748b; margin-top: 1rem; }
+.spinner { display: none; width: 20px; height: 20px; border: 2px solid rgba(255,255,255,.3); border-top-color: #fff; border-radius: 50%; animation: spin .7s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.order-items-mini { margin-bottom: 1.5rem; }
+.order-item-mini { display: flex; align-items: center; gap: .75rem; padding: .6rem 0; border-bottom: 1px solid #f1f5f9; }
+.order-item-mini:last-child { border: none; }
+.order-item-mini img { width: 44px; height: 44px; object-fit: cover; border-radius: 8px; background: #f8fafc; }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="payment-container">
+
+      <!-- Step indicator -->
+      <div style="display:flex;align-items:center;justify-content:center;gap:.5rem;margin-bottom:2rem;">
+        <span style="font-size:.85rem;color:#94a3b8;">Cart</span>
+        <span style="color:#e2e8f0;">›</span>
+        <span style="font-size:.85rem;color:#94a3b8;">Checkout</span>
+        <span style="color:#e2e8f0;">›</span>
+        <span style="font-size:.9rem;font-weight:700;color:#4F46E5;">Payment</span>
+      </div>
+
+      <div class="payment-card">
+        <div class="payment-header">
+          <div style="font-size:2.5rem;margin-bottom:.75rem;">💳</div>
+          <h1 style="font-size:1.5rem;font-weight:800;margin-bottom:.5rem;">Complete Payment</h1>
+          <p style="color:#64748b;font-size:.9rem;">You're one step away from your order!</p>
+        </div>
+
+        <!-- Order Items Preview -->
+        <div class="order-items-mini">
+          {% for item in items %}
+          <div class="order-item-mini">
+            {% if item.product.get_image %}<img src="{{ item.product.get_image }}" alt="{{ item.product.name }}" />
+            {% else %}<img src="https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=200&q=80" alt="{{ item.product.name }}" />{% endif %}
+            <div style="flex:1;">
+              <div style="font-weight:600;font-size:.9rem;">{{ item.product.name }}</div>
+              <div style="font-size:.8rem;color:#64748b;">Qty: {{ item.quantity }}</div>
+            </div>
+            <div style="font-weight:700;font-size:.9rem;">₹{{ item.line_total }}</div>
+          </div>
+          {% endfor %}
+        </div>
+
+        <!-- Order Meta -->
+        <div class="order-meta">
+          <div class="meta-row">
+            <span class="meta-label">Order ID</span>
+            <span class="meta-value">#{{ order.order_number }}</span>
+          </div>
+          <div class="meta-row">
+            <span class="meta-label">Ship to</span>
+            <span class="meta-value">{{ order.full_name }}</span>
+          </div>
+          <div class="meta-row">
+            <span class="meta-label">City</span>
+            <span class="meta-value">{{ order.city }}, {{ order.state }}</span>
+          </div>
+          {% if order.discount > 0 %}
+          <div class="meta-row">
+            <span class="meta-label" style="color:#10b981;">Discount</span>
+            <span class="meta-value" style="color:#10b981;">- ₹{{ order.discount }}</span>
+          </div>
+          {% endif %}
+          <div class="meta-row">
+            <span class="meta-label">Shipping</span>
+            <span class="meta-value">{% if order.shipping == 0 %}Free ✓{% else %}₹{{ order.shipping }}{% endif %}</span>
+          </div>
+          <div class="meta-row" style="border-top:1px solid #e2e8f0;padding-top:.75rem;margin-top:.25rem;">
+            <span class="meta-label" style="font-weight:700;color:#1e293b;font-size:1rem;">Total Amount</span>
+            <span class="meta-value" style="font-size:1.2rem;color:#4F46E5;">₹{{ total|floatformat:2 }}</span>
+          </div>
+        </div>
+
+        <!-- Payment Methods Icons -->
+        <div class="pay-methods">
+          <span class="pay-method">UPI</span>
+          <span class="pay-method">Credit/Debit Card</span>
+          <span class="pay-method">Net Banking</span>
+          <span class="pay-method">Wallets</span>
+          <span class="pay-method">EMI</span>
+        </div>
+
+        <!-- Pay Button -->
+        <button class="pay-btn" id="pay-btn" onclick="initiatePayment()">
+          <span id="pay-btn-text">🔒 Pay ₹{{ total|floatformat:2 }} Securely</span>
+          <div class="spinner" id="pay-spinner"></div>
+        </button>
+
+        <div class="rzp-logo">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M12 22C6.477 22 2 17.523 2 12S6.477 2 12 2s10 4.477 10 10-4.477 10-10 10zm0-2a8 8 0 1 0 0-16 8 8 0 0 0 0 16zm-1-5H9V8h4l2 4-2 4h-2z" fill="#3395FF"/></svg>
+          Secured by Razorpay
+        </div>
+
+        <div class="security-badge">
+          <span>🔐</span>
+          <span>256-bit SSL encrypted · PCI DSS compliant · 100% secure</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<!-- Razorpay Checkout SDK -->
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>
+const RAZORPAY_KEY = '{{ razorpay_key }}';
+const RAZORPAY_ORDER_ID = '{{ razorpay_order_id }}';
+const AMOUNT = {{ amount }};
+const ORDER_NUMBER = '{{ order.order_number }}';
+
+function initiatePayment() {
+  const btn = document.getElementById('pay-btn');
+  const btnText = document.getElementById('pay-btn-text');
+  const spinner = document.getElementById('pay-spinner');
+
+  btn.disabled = true;
+  btnText.textContent = 'Opening payment gateway...';
+  spinner.style.display = 'block';
+
+  const options = {
+    key: RAZORPAY_KEY,
+    amount: AMOUNT,
+    currency: 'INR',
+    name: '{{ SITE_NAME }}',
+    description: 'Order #' + ORDER_NUMBER,
+    order_id: RAZORPAY_ORDER_ID,
+    image: '',  // Add your logo URL here
+    handler: function(response) {
+      btnText.textContent = '⏳ Verifying payment...';
+      // Verify payment on server
+      fetch('/payment/verify/', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRFToken': getCookie('csrftoken'),
+        },
+        body: JSON.stringify({
+          razorpay_payment_id: response.razorpay_payment_id,
+          razorpay_order_id: response.razorpay_order_id,
+          razorpay_signature: response.razorpay_signature,
+        })
+      })
+      .then(r => r.json())
+      .then(data => {
+        if (data.success) {
+          // Redirect to success page
+          window.location.href = `/payment/success/${data.order_number}/`;
+        } else {
+          alert('Payment verification failed: ' + (data.error || 'Unknown error'));
+          btn.disabled = false;
+          btnText.textContent = '🔒 Retry Payment';
+          spinner.style.display = 'none';
+        }
+      })
+      .catch(err => {
+        console.error(err);
+        alert('An error occurred. Please contact support.');
+        btn.disabled = false;
+        btnText.textContent = '🔒 Retry Payment';
+        spinner.style.display = 'none';
+      });
+    },
+    prefill: {
+      name: '{{ order.full_name }}',
+      email: '{{ order.email }}',
+      contact: '{{ order.phone }}',
+    },
+    notes: {
+      order_number: ORDER_NUMBER,
+      address: '{{ order.address_line1 }}, {{ order.city }}, {{ order.state }}',
+    },
+    theme: {
+      color: '#4F46E5',
+    },
+    modal: {
+      ondismiss: function() {
+        btn.disabled = false;
+        btnText.textContent = '🔒 Pay ₹{{ total|floatformat:2 }} Securely';
+        spinner.style.display = 'none';
+      }
+    }
+  };
+
+  const rzp = new Razorpay(options);
+  rzp.on('payment.failed', function(response) {
+    console.error('Payment failed:', response.error);
+    window.location.href = '{% url "payment_failed" %}?error=' + encodeURIComponent(response.error.description);
+  });
+  rzp.open();
+}
+</script>
+{% endblock %}

@@ -1,0 +1,83 @@
+{% extends 'store/base.html' %}
+
+{% block title %}Create Account — {{ SITE_NAME }}{% endblock %}
+
+{% block extra_head %}
+<style>
+.auth-page { min-height:80vh;display:flex;align-items:center;justify-content:center;padding:3rem 1rem; }
+.auth-card { background:#fff;border-radius:24px;padding:3rem;width:100%;max-width:520px;box-shadow:0 8px 60px rgba(0,0,0,.12); }
+.auth-header { text-align:center;margin-bottom:2rem; }
+.auth-header h1 { font-size:1.75rem;font-weight:800; }
+.form-group { margin-bottom:1rem; }
+.form-group label { display:block;font-size:.85rem;font-weight:600;color:#374151;margin-bottom:.4rem; }
+.form-row { display:grid;grid-template-columns:1fr 1fr;gap:1rem; }
+@media(max-width:480px){.form-row{grid-template-columns:1fr;}}
+.auth-footer { text-align:center;margin-top:1.5rem;font-size:.9rem;color:#64748b; }
+.auth-footer a { color:#4F46E5;font-weight:600; }
+.field-error { color:#ef4444;font-size:.8rem;margin-top:.2rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="auth-page">
+  <div class="auth-card">
+    <div class="auth-header">
+      <div style="font-size:2.5rem;margin-bottom:.5rem;">🚀</div>
+      <h1>Create Account</h1>
+      <p style="color:#64748b;font-size:.9rem;">Join {{ SITE_NAME }} and enjoy exclusive deals</p>
+    </div>
+
+    <form method="post">
+      {% csrf_token %}
+      <div class="form-row">
+        <div class="form-group">
+          <label>First Name</label>
+          {{ form.first_name }}
+          {% if form.first_name.errors %}<div class="field-error">{{ form.first_name.errors|join:", " }}</div>{% endif %}
+        </div>
+        <div class="form-group">
+          <label>Last Name</label>
+          {{ form.last_name }}
+          {% if form.last_name.errors %}<div class="field-error">{{ form.last_name.errors|join:", " }}</div>{% endif %}
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Username</label>
+        {{ form.username }}
+        {% if form.username.errors %}<div class="field-error">{{ form.username.errors|join:", " }}</div>{% endif %}
+      </div>
+      <div class="form-group">
+        <label>Email</label>
+        {{ form.email }}
+        {% if form.email.errors %}<div class="field-error">{{ form.email.errors|join:", " }}</div>{% endif %}
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Password</label>
+          {{ form.password1 }}
+          {% if form.password1.errors %}<div class="field-error">{{ form.password1.errors|join:", " }}</div>{% endif %}
+        </div>
+        <div class="form-group">
+          <label>Confirm Password</label>
+          {{ form.password2 }}
+          {% if form.password2.errors %}<div class="field-error">{{ form.password2.errors|join:", " }}</div>{% endif %}
+        </div>
+      </div>
+
+      {% if form.non_field_errors %}
+      <div style="background:#fee2e2;border-radius:10px;padding:.85rem 1rem;margin-bottom:1rem;color:#b91c1c;font-size:.9rem;">
+        {{ form.non_field_errors|join:"<br>" }}
+      </div>
+      {% endif %}
+
+      <button type="submit" class="btn btn--indigo" style="width:100%;justify-content:center;padding:1rem;font-size:1rem;margin-top:.75rem;">
+        Create Account →
+      </button>
+    </form>
+
+    <div class="auth-footer">
+      Already have an account? <a href="{% url 'login' %}">Sign in</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

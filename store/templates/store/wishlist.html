@@ -1,0 +1,62 @@
+{% extends 'store/base.html' %}
+
+{% block title %}Wishlist — {{ SITE_NAME }}{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:2rem;flex-wrap:wrap;gap:1rem;">
+      <h1 style="font-size:1.75rem;font-weight:800;">My Wishlist ❤️ <span style="font-size:1rem;color:#64748b;font-weight:400;">({{ wishlist.products.count }} items)</span></h1>
+      <a href="{% url 'shop' %}" class="btn" style="background:#f1f5f9;color:#374151;">← Continue Shopping</a>
+    </div>
+
+    {% if wishlist.products.all %}
+    <div class="products">
+      {% for product in wishlist.products.all %}
+      <article class="product-card">
+        <div class="img-wrap">
+          {% if product.sale_price %}<span class="badge badge--sale">-{{ product.discount_percent }}%</span>{% endif %}
+          <button class="wishlist" aria-label="Remove from Wishlist" onclick="removeWishlist({{ product.pk }}, this)" style="color:#ef4444;">♥</button>
+          <a href="{{ product.get_absolute_url }}">
+            {% if product.get_image %}<img src="{{ product.get_image }}" alt="{{ product.name }}" />
+            {% else %}<img src="https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=500&q=80" alt="{{ product.name }}" />{% endif %}
+          </a>
+        </div>
+        <div class="stock"><span class="dot"></span>{% if product.in_stock %}In stock · {{ product.stock }}{% else %}Out of stock{% endif %}</div>
+        <a href="{{ product.get_absolute_url }}" class="name">{{ product.name }}</a>
+        <div class="price">
+          <span class="now">₹{{ product.current_price }}</span>
+          {% if product.sale_price %}<span class="was">₹{{ product.price }}</span>{% endif %}
+        </div>
+        <button class="btn" onclick="addToCart({{ product.pk }})">Add to cart →</button>
+      </article>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div style="text-align:center;padding:5rem 2rem;background:#fff;border-radius:20px;box-shadow:0 2px 20px rgba(0,0,0,.06);">
+      <div style="font-size:4rem;margin-bottom:1rem;">❤️</div>
+      <h2>Your wishlist is empty</h2>
+      <p style="color:#64748b;margin-bottom:2rem;">Save your favorite products here!</p>
+      <a href="{% url 'shop' %}" class="btn btn--indigo">Browse Products →</a>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+function removeWishlist(productId, btn) {
+  fetch(`/wishlist/toggle/${productId}/`, {
+    method: 'POST', headers: { 'X-CSRFToken': getCookie('csrftoken'), 'X-Requested-With': 'XMLHttpRequest' }
+  }).then(r => r.json()).then(data => {
+    if (!data.in_wishlist) {
+      btn.closest('.product-card').style.opacity = '0';
+      btn.closest('.product-card').style.transition = 'opacity .3s';
+      setTimeout(() => { btn.closest('.product-card').remove(); }, 300);
+      showToast('Removed from wishlist', 'info');
+    }
+  });
+}
+</script>
+{% endblock %}

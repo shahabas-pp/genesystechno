@@ -1,0 +1,270 @@
+{% extends 'store/base.html' %}
+{% load static %}
+
+{% block title %}{{ SITE_NAME }} — Premium Electronics Store India{% endblock %}
+
+{% block content %}
+
+  <!-- HERO: bento grid -->
+  <section class="hero">
+    <div class="container">
+      <div class="bento">
+
+        {% if featured_products %}
+          {% with product=featured_products.0 %}
+          <article class="bento-card bento-card--lg">
+            <div class="sparkle"></div>
+            <div>
+              <span class="eyebrow">⚡ {{ product.category.name }} &middot; Featured</span>
+              <h2>{{ product.name }}</h2>
+              <p>{{ product.short_description|default:product.description|truncatewords:20 }}</p>
+              <a href="{{ product.get_absolute_url }}" class="btn btn--paper">Shop Now
+                <svg width="14" height="10" viewBox="0 0 14 10" fill="none" aria-hidden="true"><path d="M1 5h12m0 0L9 1m4 4L9 9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </a>
+              <div class="dots"><span class="active"></span><span></span><span></span></div>
+            </div>
+            {% if product.get_image %}
+            <img class="product" src="{{ product.get_image }}" alt="{{ product.name }}" />
+            {% else %}
+            <img class="product" src="https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?w=900&q=80&auto=format&fit=crop" alt="{{ product.name }}" />
+            {% endif %}
+          </article>
+          {% endwith %}
+        {% else %}
+          <article class="bento-card bento-card--lg">
+            <div class="sparkle"></div>
+            <div>
+              <span class="eyebrow">⚡ Audio &middot; Featured</span>
+              <h2>Premium Electronics<br/>at Best Prices</h2>
+              <p>Explore our wide range of smartphones, laptops, audio devices and more. Quality guaranteed.</p>
+              <a href="{% url 'shop' %}" class="btn btn--paper">Shop Now
+                <svg width="14" height="10" viewBox="0 0 14 10" fill="none" aria-hidden="true"><path d="M1 5h12m0 0L9 1m4 4L9 9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </a>
+            </div>
+            <img class="product" src="https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?w=900&q=80&auto=format&fit=crop" alt="Electronics" />
+          </article>
+        {% endif %}
+
+        {% if featured_products|length > 1 %}
+          {% with product=featured_products.1 %}
+          <article class="bento-card bento-card--purple">
+            <div class="sparkle"></div>
+            <span class="eyebrow">{{ product.category.name }}</span>
+            <h3 style="font-size:var(--text-xl); line-height:1.15">{{ product.name|truncatewords:4 }}</h3>
+            <a href="{{ product.get_absolute_url }}" class="shop-now">Shop Now
+              <svg width="12" height="10" viewBox="0 0 14 10" fill="none" aria-hidden="true"><path d="M1 5h12m0 0L9 1m4 4L9 9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </a>
+            {% if product.get_image %}<img class="product" src="{{ product.get_image }}" alt="{{ product.name }}" />{% else %}<img class="product" src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600&q=80&auto=format&fit=crop" alt="{{ product.name }}" />{% endif %}
+          </article>
+          {% endwith %}
+        {% else %}
+          <article class="bento-card bento-card--purple">
+            <div class="sparkle"></div>
+            <span class="eyebrow">Wearables</span>
+            <h3 style="font-size:var(--text-xl); line-height:1.15">Explore<br/>Smart Watches</h3>
+            <a href="{% url 'shop' %}?category=smart-watches" class="shop-now">Shop Now <svg width="12" height="10" viewBox="0 0 14 10" fill="none" aria-hidden="true"><path d="M1 5h12m0 0L9 1m4 4L9 9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+            <img class="product" src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600&q=80&auto=format&fit=crop" alt="Smart Watch" />
+          </article>
+        {% endif %}
+
+        {% if featured_products|length > 2 %}
+          {% with product=featured_products.2 %}
+          <article class="bento-card bento-card--teal">
+            <div class="sparkle"></div>
+            <span class="eyebrow">{{ product.category.name }}</span>
+            <h3 style="font-size:var(--text-xl); line-height:1.15">{{ product.name|truncatewords:4 }}</h3>
+            <a href="{{ product.get_absolute_url }}" class="shop-now">Shop Now <svg width="12" height="10" viewBox="0 0 14 10" fill="none" aria-hidden="true"><path d="M1 5h12m0 0L9 1m4 4L9 9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+            {% if product.get_image %}<img class="product" src="{{ product.get_image }}" alt="{{ product.name }}" />{% else %}<img class="product" src="https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=600&q=80&auto=format&fit=crop" alt="{{ product.name }}" />{% endif %}
+          </article>
+          {% endwith %}
+        {% else %}
+          <article class="bento-card bento-card--teal">
+            <div class="sparkle"></div>
+            <span class="eyebrow">Latest Phones</span>
+            <h3 style="font-size:var(--text-xl); line-height:1.15">Smartphones<br/>Best Deals</h3>
+            <a href="{% url 'shop' %}?category=smartphones" class="shop-now">Shop Now <svg width="12" height="10" viewBox="0 0 14 10" fill="none" aria-hidden="true"><path d="M1 5h12m0 0L9 1m4 4L9 9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+            <img class="product" src="https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=600&q=80&auto=format&fit=crop" alt="Smartphones" />
+          </article>
+        {% endif %}
+
+        <div class="bento-row">
+          <article class="bento-card bento-card--orange">
+            <div class="sparkle"></div>
+            <span class="eyebrow">Cameras</span>
+            <h3 style="font-size:var(--text-lg); line-height:1.2">Premium<br/>Cameras</h3>
+            <a href="{% url 'shop' %}?category=cameras" class="shop-now">Shop Now <svg width="12" height="10" viewBox="0 0 14 10" fill="none" aria-hidden="true"><path d="M1 5h12m0 0L9 1m4 4L9 9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+            <img class="product" src="https://images.unsplash.com/photo-1606983340126-99ab4feaa64a?w=500&q=80&auto=format&fit=crop" alt="Camera" />
+          </article>
+          <article class="bento-card bento-card--green">
+            <div class="sparkle"></div>
+            <span class="eyebrow">Audio</span>
+            <h3 style="font-size:var(--text-lg); line-height:1.2">True Wireless<br/>Earbuds</h3>
+            <a href="{% url 'shop' %}?category=audio" class="shop-now">Shop Now <svg width="12" height="10" viewBox="0 0 14 10" fill="none" aria-hidden="true"><path d="M1 5h12m0 0L9 1m4 4L9 9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+            <img class="product" src="https://images.unsplash.com/photo-1606220945770-b5b6c2c55bf1?w=500&q=80&auto=format&fit=crop" alt="Earbuds" />
+          </article>
+          <article class="bento-card bento-card--black">
+            <div class="sparkle"></div>
+            <span class="eyebrow">Laptops</span>
+            <h3 style="font-size:var(--text-lg); line-height:1.2">Power<br/>Laptops</h3>
+            <a href="{% url 'shop' %}?category=laptops" class="shop-now">Shop Now <svg width="12" height="10" viewBox="0 0 14 10" fill="none" aria-hidden="true"><path d="M1 5h12m0 0L9 1m4 4L9 9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+            <img class="product" src="https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=500&q=80&auto=format&fit=crop" alt="Laptop" />
+          </article>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- TRENDING PRODUCTS -->
+  <section class="section" style="padding-top: var(--s5)">
+    <div class="container">
+      <div class="section-head">
+        <h2>Trending Products</h2>
+        <a href="{% url 'shop' %}" class="view-all">View all
+          <svg width="14" height="10" viewBox="0 0 14 10" fill="none"><path d="M1 5h12m0 0L9 1m4 4L9 9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+      </div>
+
+      <div class="products">
+        {% for product in trending %}
+        <article class="product-card">
+          <div class="img-wrap">
+            {% if product.sale_price %}<span class="badge badge--sale">-{{ product.discount_percent }}%</span>{% elif product.is_featured %}<span class="badge">New</span>{% endif %}
+            <button class="wishlist" aria-label="Wishlist" onclick="toggleWishlist({{ product.pk }}, this)">♡</button>
+            <a href="{{ product.get_absolute_url }}">
+              {% if product.get_image %}
+              <img src="{{ product.get_image }}" alt="{{ product.name }}" />
+              {% else %}
+              <img src="https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=500&q=80&auto=format&fit=crop" alt="{{ product.name }}" />
+              {% endif %}
+            </a>
+          </div>
+          <div class="stock"><span class="dot"></span>{% if product.in_stock %}In stock · {{ product.stock }} items{% else %}Out of stock{% endif %}</div>
+          <a href="{{ product.get_absolute_url }}" class="name">{{ product.name }}</a>
+          <div class="price">
+            <span class="now">₹{{ product.current_price }}</span>
+            {% if product.sale_price %}<span class="was">₹{{ product.price }}</span>{% endif %}
+          </div>
+          <div class="stars">
+            {% with avg=product.average_rating %}
+            {% if avg >= 1 %}★{% else %}☆{% endif %}{% if avg >= 2 %}★{% else %}☆{% endif %}{% if avg >= 3 %}★{% else %}☆{% endif %}{% if avg >= 4 %}★{% else %}☆{% endif %}{% if avg >= 5 %}★{% else %}☆{% endif %}
+            <span class="count">({{ product.reviews.count }})</span>
+            {% endwith %}
+          </div>
+          <button class="btn" onclick="addToCart({{ product.pk }})">Add to cart →</button>
+        </article>
+        {% empty %}
+        <div style="grid-column:1/-1;text-align:center;padding:3rem;">
+          <p style="font-size:1.2rem;color:#64748b;">No products yet. Check back soon!</p>
+          {% if user.is_staff %}<a href="{% url 'admin:store_product_add' %}" class="btn btn--indigo" style="margin-top:1rem;">Add First Product</a>{% endif %}
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <!-- DISCOUNT BANNERS -->
+  <section class="section" style="padding-top:0">
+    <div class="container">
+      <div class="discount-row">
+        <article class="discount-card discount-card--watch">
+          <span class="meta">THIS WEEK ONLY</span>
+          <h3>Mega Discounts<br/><span class="pct">50% Off</span></h3>
+          <a href="{% url 'shop' %}" class="shop-now">Shop Now <svg width="14" height="10" viewBox="0 0 14 10" fill="none"><path d="M1 5h12m0 0L9 1m4 4L9 9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+          <img class="product" src="https://images.unsplash.com/photo-1579586337278-3befd40fd17a?w=500&q=80&auto=format&fit=crop" alt="Smart watch" />
+        </article>
+        <article class="discount-card discount-card--airpods">
+          <span class="meta">LIMITED EDITION</span>
+          <h3>True Wireless Buds<br/><span class="pct">30% Off</span></h3>
+          <a href="{% url 'shop' %}" class="shop-now">Shop Now <svg width="14" height="10" viewBox="0 0 14 10" fill="none"><path d="M1 5h12m0 0L9 1m4 4L9 9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+          <img class="product" src="https://images.unsplash.com/photo-1590658268037-6bf12165a8df?w=500&q=80&auto=format&fit=crop" alt="Earbuds" />
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- CATEGORIES grid -->
+  <section class="section" style="padding-top: var(--s5)">
+    <div class="container">
+      <div class="section-head">
+        <h2>Shop by category</h2>
+        <a href="{% url 'shop' %}" class="view-all">View all products <svg width="14" height="10" viewBox="0 0 14 10" fill="none"><path d="M1 5h12m0 0L9 1m4 4L9 9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      </div>
+      <div class="cats-grid">
+        {% for cat in categories %}
+        <a href="{{ cat.get_absolute_url }}" class="cat-tile">
+          <div class="pic">
+            {% if cat.image %}<img src="{{ cat.image.url }}" alt="{{ cat.name }}" />
+            {% else %}<img src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=300&q=80&auto=format&fit=crop" alt="{{ cat.name }}" />{% endif %}
+          </div>
+          <div class="name">{{ cat.name }}</div>
+          <div class="count">{{ cat.products.count }} Products</div>
+        </a>
+        {% empty %}
+        <div style="grid-column:1/-1;text-align:center;padding:2rem;color:#64748b;">No categories yet.</div>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <!-- SALE PRODUCTS -->
+  {% if sale_products %}
+  <section class="section" style="padding-top:0">
+    <div class="container">
+      <div class="section-head">
+        <h2>Special Offers</h2>
+        <a href="{% url 'shop' %}?sort=price_asc" class="view-all">More deals <svg width="14" height="10" viewBox="0 0 14 10" fill="none"><path d="M1 5h12m0 0L9 1m4 4L9 9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      </div>
+      <div class="compact-row">
+        {% for product in sale_products %}
+        <article class="compact-card">
+          <div class="pic">
+            {% if product.get_image %}<img src="{{ product.get_image }}" alt="{{ product.name }}" />
+            {% else %}<img src="https://images.unsplash.com/photo-1590658268037-6bf12165a8df?w=300&q=80&auto=format&fit=crop" alt="{{ product.name }}" />{% endif %}
+          </div>
+          <div>
+            <div class="stock">{% if product.in_stock %}IN STOCK · {{ product.stock }}{% else %}OUT OF STOCK{% endif %}</div>
+            <div class="name">{{ product.name }}</div>
+            <div class="price">₹{{ product.current_price }} <s style="color:#94a3b8;font-size:.85rem;">₹{{ product.price }}</s></div>
+            <button class="btn" onclick="addToCart({{ product.pk }})">Order Now</button>
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+  {% endif %}
+
+  <!-- BRAND STRIP -->
+  <section class="brands">
+    <div class="container">
+      <div class="brand-row">
+        <a href="{% url 'shop' %}?brand=hp" class="brand-logo">HP</a>
+        <a href="{% url 'shop' %}?brand=huawei" class="brand-logo">Huawei</a>
+        <a href="{% url 'shop' %}?brand=nokia" class="brand-logo">Nokia</a>
+        <a href="{% url 'shop' %}?brand=samsung" class="brand-logo">Samsung</a>
+        <a href="{% url 'shop' %}?brand=canon" class="brand-logo">Canon</a>
+        <a href="{% url 'shop' %}?brand=sony" class="brand-logo">Sony</a>
+      </div>
+    </div>
+  </section>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+function toggleWishlist(productId, btn) {
+  {% if not user.is_authenticated %}
+    window.location.href = '{% url "login" %}';
+    return;
+  {% endif %}
+  fetch(`/wishlist/toggle/${productId}/`, {
+    method: 'POST', headers: { 'X-CSRFToken': getCookie('csrftoken'), 'X-Requested-With': 'XMLHttpRequest' }
+  }).then(r => r.json()).then(data => {
+    btn.textContent = data.in_wishlist ? '♥' : '♡';
+    btn.style.color = data.in_wishlist ? '#ef4444' : '';
+    showToast(data.in_wishlist ? 'Added to wishlist!' : 'Removed from wishlist', data.in_wishlist ? 'success' : 'info');
+  });
+}
+</script>
+{% endblock %}

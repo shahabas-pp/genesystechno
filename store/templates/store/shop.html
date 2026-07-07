@@ -1,0 +1,147 @@
+{% extends 'store/base.html' %}
+{% load static %}
+
+{% block title %}Shop Electronics — {{ SITE_NAME }}{% endblock %}
+
+{% block extra_head %}
+<style>
+.shop-layout { display: grid; grid-template-columns: 260px 1fr; gap: 2rem; }
+@media (max-width: 768px) { .shop-layout { grid-template-columns: 1fr; } }
+.sidebar { background: #fff; border-radius: 16px; padding: 1.5rem; height: fit-content; box-shadow: 0 2px 20px rgba(0,0,0,.06); }
+.sidebar h4 { font-size: .85rem; font-weight: 700; letter-spacing: .08em; color: #94a3b8; text-transform: uppercase; margin-bottom: .75rem; margin-top: 1.5rem; }
+.sidebar h4:first-child { margin-top: 0; }
+.filter-list { list-style: none; padding: 0; margin: 0; }
+.filter-list li a { display: flex; justify-content: space-between; align-items: center; padding: .5rem .75rem; border-radius: 8px; color: #374151; text-decoration: none; font-size: .9rem; transition: background .15s; }
+.filter-list li a:hover, .filter-list li a.active { background: #eef2ff; color: #4F46E5; font-weight: 600; }
+.filter-badge { background: #e0e7ff; color: #4F46E5; font-size: .75rem; padding: .1rem .5rem; border-radius: 20px; }
+.price-inputs { display: flex; gap: .5rem; margin-top: .5rem; }
+.price-inputs input { flex: 1; padding: .5rem .75rem; border: 1.5px solid #e2e8f0; border-radius: 8px; font-size: .85rem; outline: none; }
+.price-inputs input:focus { border-color: #4F46E5; }
+.shop-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem; flex-wrap: wrap; gap: .75rem; }
+.shop-count { font-size: .9rem; color: #64748b; }
+.sort-select { padding: .5rem 1rem; border: 1.5px solid #e2e8f0; border-radius: 8px; font-size: .9rem; outline: none; background: #fff; cursor: pointer; }
+.sort-select:focus { border-color: #4F46E5; }
+.product-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1.5rem; }
+.active-filters { display: flex; gap: .5rem; flex-wrap: wrap; margin-bottom: 1rem; }
+.filter-tag { background: #eef2ff; color: #4F46E5; border: none; padding: .4rem .85rem; border-radius: 20px; font-size: .8rem; cursor: pointer; display: flex; align-items: center; gap: .4rem; }
+.filter-tag:hover { background: #e0e7ff; }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div style="margin-bottom:1.5rem;">
+      <h1 style="font-size:1.75rem;font-weight:800;">{% if selected_category %}{{ selected_category.name }}{% elif current_filters.q %}Search: "{{ current_filters.q }}"{% else %}All Products{% endif %}</h1>
+    </div>
+
+    <!-- Active Filters -->
+    {% if current_filters.category or current_filters.brand or current_filters.q or current_filters.min_price or current_filters.max_price %}
+    <div class="active-filters">
+      <span style="font-size:.85rem;color:#64748b;align-self:center;">Filters:</span>
+      {% if current_filters.category %}<a href="{% url 'shop' %}" class="filter-tag">{{ selected_category.name }} ✕</a>{% endif %}
+      {% if current_filters.brand %}<a href="?{% if current_filters.category %}category={{ current_filters.category }}&{% endif %}sort={{ current_filters.sort }}" class="filter-tag">{{ current_filters.brand }} ✕</a>{% endif %}
+      {% if current_filters.q %}<a href="{% url 'shop' %}" class="filter-tag">Search: "{{ current_filters.q }}" ✕</a>{% endif %}
+      <a href="{% url 'shop' %}" class="filter-tag" style="background:#fee2e2;color:#ef4444;">Clear all ✕</a>
+    </div>
+    {% endif %}
+
+    <div class="shop-layout">
+      <!-- SIDEBAR -->
+      <aside class="sidebar">
+        <form method="get" id="filter-form">
+          {% if current_filters.sort %}<input type="hidden" name="sort" value="{{ current_filters.sort }}">{% endif %}
+
+          <h4>Categories</h4>
+          <ul class="filter-list">
+            <li><a href="{% url 'shop' %}" class="{% if not current_filters.category %}active{% endif %}">All <span class="filter-badge">{{ products.count }}</span></a></li>
+            {% for cat in categories %}
+            <li>
+              <a href="{% url 'shop' %}?category={{ cat.slug }}{% if current_filters.sort %}&sort={{ current_filters.sort }}{% endif %}" class="{% if current_filters.category == cat.slug %}active{% endif %}">
+                {{ cat.name }} <span class="filter-badge">{{ cat.products.count }}</span>
+              </a>
+            </li>
+            {% endfor %}
+          </ul>
+
+          <h4>Brands</h4>
+          <ul class="filter-list">
+            {% for val, label in brands %}
+            <li>
+              <a href="?{% if current_filters.category %}category={{ current_filters.category }}&{% endif %}brand={{ val }}{% if current_filters.sort %}&sort={{ current_filters.sort }}{% endif %}" class="{% if current_filters.brand == val %}active{% endif %}">
+                {{ label }}
+              </a>
+            </li>
+            {% endfor %}
+          </ul>
+
+          <h4>Price Range (₹)</h4>
+          <div class="price-inputs">
+            <input type="number" name="min_price" placeholder="Min" value="{{ current_filters.min_price }}" />
+            <input type="number" name="max_price" placeholder="Max" value="{{ current_filters.max_price }}" />
+          </div>
+          {% if current_filters.category %}<input type="hidden" name="category" value="{{ current_filters.category }}">{% endif %}
+          {% if current_filters.brand %}<input type="hidden" name="brand" value="{{ current_filters.brand }}">{% endif %}
+          <button type="submit" class="btn btn--indigo" style="width:100%;margin-top:1rem;justify-content:center;">Apply Filter</button>
+          <a href="{% url 'shop' %}" class="btn" style="width:100%;margin-top:.5rem;justify-content:center;background:#f1f5f9;color:#374151;">Reset</a>
+        </form>
+      </aside>
+
+      <!-- PRODUCTS AREA -->
+      <div>
+        <div class="shop-header">
+          <span class="shop-count"><strong>{{ products.count }}</strong> products found</span>
+          <select class="sort-select" onchange="window.location='?{% if current_filters.category %}category={{ current_filters.category }}&{% endif %}{% if current_filters.brand %}brand={{ current_filters.brand }}&{% endif %}sort='+this.value">
+            <option value="newest" {% if current_filters.sort == 'newest' %}selected{% endif %}>Newest First</option>
+            <option value="price_asc" {% if current_filters.sort == 'price_asc' %}selected{% endif %}>Price: Low to High</option>
+            <option value="price_desc" {% if current_filters.sort == 'price_desc' %}selected{% endif %}>Price: High to Low</option>
+            <option value="oldest" {% if current_filters.sort == 'oldest' %}selected{% endif %}>Oldest First</option>
+          </select>
+        </div>
+
+        <div class="product-grid">
+          {% for product in products %}
+          <article class="product-card">
+            <div class="img-wrap">
+              {% if product.sale_price %}<span class="badge badge--sale">-{{ product.discount_percent }}%</span>
+              {% elif product.is_featured %}<span class="badge">New</span>{% endif %}
+              <button class="wishlist" aria-label="Wishlist" onclick="toggleWishlist({{ product.pk }}, this)">♡</button>
+              <a href="{{ product.get_absolute_url }}">
+                {% if product.get_image %}<img src="{{ product.get_image }}" alt="{{ product.name }}" />
+                {% else %}<img src="https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=500&q=80&auto=format&fit=crop" alt="{{ product.name }}" />{% endif %}
+              </a>
+            </div>
+            <div class="stock"><span class="dot"></span>{% if product.in_stock %}In stock · {{ product.stock }}{% else %}Out of stock{% endif %}</div>
+            <a href="{{ product.get_absolute_url }}" class="name">{{ product.name }}</a>
+            <div class="price">
+              <span class="now">₹{{ product.current_price }}</span>
+              {% if product.sale_price %}<span class="was">₹{{ product.price }}</span>{% endif %}
+            </div>
+            <div class="stars">
+              {% with avg=product.average_rating %}★★★★{% if avg >= 5 %}★{% else %}☆{% endif %} <span class="count">({{ product.reviews.count }})</span>{% endwith %}
+            </div>
+            <button class="btn" onclick="addToCart({{ product.pk }})">Add to cart →</button>
+          </article>
+          {% empty %}
+          <div style="grid-column:1/-1;text-align:center;padding:4rem;color:#64748b;">
+            <div style="font-size:3rem;margin-bottom:1rem;">🔍</div>
+            <h3>No products found</h3>
+            <p>Try adjusting your filters or <a href="{% url 'shop' %}">browse all products</a>.</p>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+function toggleWishlist(productId, btn) {
+  {% if not user.is_authenticated %}window.location.href='{% url "login" %}';return;{% endif %}
+  fetch(`/wishlist/toggle/${productId}/`,{method:'POST',headers:{'X-CSRFToken':getCookie('csrftoken'),'X-Requested-With':'XMLHttpRequest'}})
+  .then(r=>r.json()).then(data=>{btn.textContent=data.in_wishlist?'♥':'♡';btn.style.color=data.in_wishlist?'#ef4444':'';showToast(data.in_wishlist?'Added to wishlist!':'Removed from wishlist',data.in_wishlist?'success':'info');});
+}
+</script>
+{% endblock %}

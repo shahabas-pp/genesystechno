@@ -1,0 +1,63 @@
+{% extends 'store/base.html' %}
+
+{% block title %}My Orders — {{ SITE_NAME }}{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:2rem;flex-wrap:wrap;gap:1rem;">
+      <h1 style="font-size:1.75rem;font-weight:800;">My Orders</h1>
+      <a href="{% url 'dashboard' %}" class="btn" style="background:#f1f5f9;color:#374151;">← Dashboard</a>
+    </div>
+
+    {% if orders %}
+    <div style="display:flex;flex-direction:column;gap:1.25rem;">
+      {% for order in orders %}
+      <div style="background:#fff;border-radius:16px;padding:1.5rem;box-shadow:0 2px 20px rgba(0,0,0,.06);">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;margin-bottom:1rem;">
+          <div>
+            <div style="font-size:.75rem;color:#94a3b8;font-weight:700;text-transform:uppercase;margin-bottom:.2rem;">Order Number</div>
+            <div style="font-weight:800;font-size:1.1rem;color:#4F46E5;">#{{ order.order_number }}</div>
+          </div>
+          <div>
+            <div style="font-size:.75rem;color:#94a3b8;font-weight:700;text-transform:uppercase;margin-bottom:.2rem;">Placed On</div>
+            <div style="font-weight:600;">{{ order.created_at|date:"M d, Y" }}</div>
+          </div>
+          <div>
+            <div style="font-size:.75rem;color:#94a3b8;font-weight:700;text-transform:uppercase;margin-bottom:.2rem;">Total</div>
+            <div style="font-weight:800;font-size:1.1rem;">₹{{ order.total }}</div>
+          </div>
+          <span style="padding:.35rem .9rem;border-radius:20px;font-size:.8rem;font-weight:700;text-transform:uppercase;{% if order.status == 'delivered' %}background:#dcfce7;color:#166534;{% elif order.status == 'cancelled' %}background:#fee2e2;color:#b91c1c;{% elif order.status == 'shipped' %}background:#e0e7ff;color:#4338ca;{% else %}background:#dbeafe;color:#1d4ed8;{% endif %}">
+            {{ order.get_status_display }}
+          </span>
+        </div>
+
+        <div style="display:flex;gap:.75rem;overflow-x:auto;padding:.5rem 0;border-top:1px solid #f1f5f9;">
+          {% for item in order.items.all %}
+          <div style="flex-shrink:0;text-align:center;">
+            {% if item.product_image %}<img src="{{ item.product_image }}" style="width:56px;height:56px;object-fit:cover;border-radius:10px;" />{% endif %}
+            <div style="font-size:.75rem;color:#64748b;margin-top:.25rem;max-width:70px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ item.product_name }}</div>
+          </div>
+          {% endfor %}
+        </div>
+
+        <div style="margin-top:1rem;display:flex;gap:.75rem;flex-wrap:wrap;">
+          <a href="{% url 'order_detail' order.order_number %}" class="btn btn--indigo" style="padding:.5rem 1rem;font-size:.85rem;">View Details</a>
+          {% if not order.payment_done %}
+          <span style="padding:.5rem 1rem;font-size:.85rem;background:#fee2e2;color:#b91c1c;border-radius:8px;font-weight:600;">⚠️ Payment Pending</span>
+          {% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div style="text-align:center;padding:5rem 2rem;background:#fff;border-radius:20px;box-shadow:0 2px 20px rgba(0,0,0,.06);">
+      <div style="font-size:4rem;margin-bottom:1rem;">📦</div>
+      <h2>No orders yet</h2>
+      <p style="color:#64748b;margin-bottom:2rem;">Your order history will appear here once you make a purchase.</p>
+      <a href="{% url 'shop' %}" class="btn btn--indigo">Shop Now →</a>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}
